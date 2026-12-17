@@ -1,26 +1,38 @@
-# Place your files here
+# Place your inputs here
 
-Place these files here to use the default paths:
+Use this layout for the default build command:
 
-- `base.pkg`: US 01.00 base game supported by the profile.
-- `update.pkg`: original US 02.21 update supported by the profile.
-- `Deluxe.zip`: the packaged ZIP from the official
-  [Deluxe downloads page](https://rb4dx.milohax.org/downloads.html), using the
-  **PlayStation 4/ShadPS4 (Rivals/2.21)** download. Rename the ZIP to `Deluxe.zip`.
-  The tested asset revision is **Nightly 1a46f53**; the latest download may differ.
+```text
+inputs/
+  base.pkg                 <- US CUSA02084 01.00
+  update.pkg               <- original US CUSA02084 02.21
+  RB4DX-PS4.zip             <- complete Deluxe download, original filename
+  tools/
+    orbis-pub-cmd.exe
+    orbis-pub-prx.dll
+    ext/
+    ...                    <- all remaining packager files
+```
 
-Alternatively, extract the ZIP and copy its complete `RB4DX` folder here, with
-`RB4DX/ps4/config/rb_config.dta_dta_ps4` and `RB4DX/ps4/dx/` intact. The builder
-uses this folder automatically if `Deluxe.zip` is absent. To select it when a
-ZIP is also present, add `-Deluxe ".\inputs\RB4DX"` to the build command.
+- **Deluxe:** [download Nightly 8a7dbef](https://nightly.link/hmxmilohax/rock-band-4-deluxe/actions/runs/45105335015/RB4DX-PS4.zip)
+  or visit the [download page](https://rb4dx.milohax.org/downloads.html).
+  Keep the ZIP intact with its original name, `RB4DX-PS4.zip`.
+- **Fake PKG Tools 3.87, CyB1K v7:** [download ZIP](https://github.com/CyB1K/PS4-Fake-PKG-Tools-3.87/archive/refs/tags/v7.zip).
+  Open its extracted `PS4-Fake-PKG-Tools-3.87-7` folder and copy all its contents
+  into `tools/`. Keep the DLLs and `ext/` folder beside `orbis-pub-cmd.exe`.
+- **Game PKGs:** supply your own files matching the
+  [supported hashes](../docs/COMPATIBILITY.md#supported-hashes).
 
-**Do not put plugin source code here.** Dependency setup downloads the pinned
-source automatically into `.cache/plugin/`. A separate `.prx` is not required.
-If a ZIP contains a different `RB4DX-Plugin.prx`, it is rejected; using only an
-asset folder does not establish its compatibility with the pinned plugin.
+For extracted Deluxe assets, copy **`GoldHEN/RB4DX` to `inputs/RB4DX`** so that
+`inputs/RB4DX/ps4/config` and `inputs/RB4DX/ps4/dx` exist. The separate `hen`
+folder contains loader configuration, not assets. Automatic selection checks
+`RB4DX-PS4.zip`, then the older `Deluxe.zip` name, then `RB4DX/`. Add
+`-Deluxe ".\inputs\RB4DX"` to select the folder explicitly when a ZIP is present.
 
-Specify the packager with `-Packager`; it can stay in another folder.
-All these input files are excluded from Git. Do not upload them to the repository.
+Plugin source is downloaded automatically into `.cache/plugin/`. You do not
+need to put plugin code or a separate PRX here. The current Deluxe assets still
+need a PS5 gameplay test; see [validation](../docs/VALIDATION.md).
 
-See [the main README](../README.md#2-download-deluxe-and-select-your-files) for
-the complete setup and build commands.
+All input files and tools are excluded from Git. See the
+[main README](../README.md#2-fill-the-inputs-folder) for the build command and
+options for using files in other locations.

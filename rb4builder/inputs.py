@@ -55,7 +55,7 @@ def asset_prefix(names):
     candidates = [name[:-len(marker)] for name in names if name.endswith(marker)]
     candidates = [prefix for prefix in candidates if prefix == '' or prefix.rstrip('/').split('/')[-1] == 'RB4DX']
     if len(candidates) != 1:
-        raise ValueError('No encuentro una única carpeta RB4DX completa. Selecciona el ZIP de Deluxe o su carpeta RB4DX.')
+        raise ValueError('No encuentro una única carpeta RB4DX completa. Selecciona el ZIP completo de Deluxe o GoldHEN/RB4DX; la carpeta hen no contiene los assets.')
     return candidates[0]
 
 
@@ -111,12 +111,17 @@ def resolve_inputs(base=None, update=None, deluxe=None, packager=None):
     packager = packager or os.environ.get('RB4DX_PACKAGER') or ROOT / 'inputs/tools/orbis-pub-cmd.exe'
     values = {'base_pkg': Path(base or ROOT / 'inputs/base.pkg').resolve(),
               'update_pkg': Path(update or ROOT / 'inputs/update.pkg').resolve(),
-              'deluxe': Path(deluxe or ROOT / 'inputs/Deluxe.zip').resolve(),
+              'deluxe': Path(deluxe or ROOT / 'inputs/RB4DX-PS4.zip').resolve(),
               'packager': Path(packager).resolve()}
     if values['packager'].is_dir():
         values['packager'] /= 'orbis-pub-cmd.exe'
-    if not values['deluxe'].exists() and deluxe is None and (ROOT / 'inputs/RB4DX').is_dir():
-        values['deluxe'] = ROOT / 'inputs/RB4DX'
+    if not values['deluxe'].exists() and deluxe is None:
+        legacy_zip = ROOT / 'inputs/Deluxe.zip'
+        asset_folder = ROOT / 'inputs/RB4DX'
+        if legacy_zip.is_file():
+            values['deluxe'] = legacy_zip.resolve()
+        elif asset_folder.is_dir():
+            values['deluxe'] = asset_folder.resolve()
     for label, path in values.items():
         if not path.exists() or (label != 'deluxe' and not path.is_file()):
             raise ValueError(f'Falta {label}: {path}. Consulta el paso de archivos del README.')

@@ -32,8 +32,9 @@ If you received this folder with Git already initialized and files staged, start
 with `git status --short`. Local setup does not create a remote repository or
 publish files on its own.
 
-The reference patch completed a full song through the results screen without
-issues; see [validation](VALIDATION.md). For each release,
+The earlier patch with Nightly 1a46f53 completed a full song through the results
+screen without issues. The current Nightly 8a7dbef assets still need a hardware
+test; see [validation](VALIDATION.md). For each release,
 record the tested environment and build hashes, and repeat hardware testing
 when the integration or inputs change. A successful reference test does not
 establish compatibility with every PS5 or every version of Deluxe.

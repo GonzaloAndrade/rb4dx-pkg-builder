@@ -128,7 +128,8 @@ def build(values, evidence, distro='Ubuntu', compile_only=False):
                   'source_file_sha256': source_hashes, 'executable': compiled,
                   'package': {key: value for key, value in verification.items() if key != 'path'},
                   'console_test': 'not installed or tested for this generated package',
-                  'reference_hardware_validation': profile()['hardware_validation']}
+                  'reference_hardware_validation': profile()['hardware_validation'],
+                  'previous_hardware_validation': profile().get('previous_hardware_validation')}
         destination = ROOT / 'dist' / identity
         destination.mkdir(parents=True, exist_ok=False)
         step('8/8 · Guardando el PKG verificado y su informe...',

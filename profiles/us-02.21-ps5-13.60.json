@@ -4,24 +4,22 @@
   "base_version": "01.00",
   "content_id": "UP8802-CUSA02084_00-ROCKBAND4PS40000",
   "plugin_commit": "93a2962eaccb81a524b1b9f93c5d5172286d099e",
-  "plugin_prx_sha256": "329d20e73aa0a294d5c940e4080b52e2a0c8bdfa854620a8edfc549f6e87dd0d",
+  "plugin_prx_sha256": "f7fc4901dfb3cdcc0ee43d94185b0d5d8aa6c997f69510564fe7aa2edfd2b582",
   "eboot_sha256": "5aa24d05aff60f87dbf6f4275bfab6ed97ce9de050c684dc1b09d5bc7336672f",
   "base_pkg_sha256": "8a83b9d00581c353f8498f129ed3ceeaaab4b78b0926e390f432859f90193327",
   "update_pkg_sha256": "28d04f9c48417ce3ea4d7c2269058356a29ee688edd76e2c702fcc478bf20a4d",
-  "known_assets_manifest_sha256": "8619c66f84c32bc316b96e585502f6feca10db23b621456c5840d24d5d8e6928",
-  "known_assets_version": "Nightly 1a46f53",
+  "known_assets_manifest_sha256": "cd632834278dcd4015fcc7cab4dd66789bad3f22173cb04591d319e9a1bf483a",
+  "known_assets_version": "Nightly 8a7dbef",
   "reference_eboot_sha256": "f30830bd609cad82f3a2854be95552d008ba4bb031c63a8bf69273c9b9c8ee06",
   "hardware_validation": {
+    "model": "PS5 Pro",
     "firmware": "13.60",
     "kstuff_ng": "1.04",
     "shadowmount": "1.7beta12",
-    "confirmed": [
-      "boot",
-      "Deluxe logo",
-      "Deluxe Options menu",
-      "full song through results without issues"
-    ],
-    "full_song_results_confirmed": true
+    "assets_version": "Nightly 8a7dbef",
+    "confirmed": [],
+    "full_song_results_confirmed": false,
+    "status": "awaiting PS5 installation and gameplay test"
   },
   "kernel_offsets": [
     {
@@ -60,5 +58,21 @@
       "scePthreadSetspecific": 271584,
       "sceKernelHasNeoMode": 133872
     }
-  ]
+  ],
+  "previous_hardware_validation": {
+    "model": "PS5 Pro",
+    "firmware": "13.60",
+    "kstuff_ng": "1.04",
+    "shadowmount": "1.7beta12",
+    "confirmed": [
+      "boot",
+      "Deluxe logo",
+      "Deluxe Options menu",
+      "full song through results without issues"
+    ],
+    "full_song_results_confirmed": true,
+    "assets_version": "Nightly 1a46f53",
+    "assets_manifest_sha256": "8619c66f84c32bc316b96e585502f6feca10db23b621456c5840d24d5d8e6928"
+  },
+  "deluxe_commit": "8a7dbef88971be7a8dcf4d9e54dbb922aa7ce0c0"
 }

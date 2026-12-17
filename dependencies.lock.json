@@ -22,5 +22,22 @@
   "local_overlay_text_sha256": {
     "PkgTool/Program.cs": "4979cb39881297a396a4dbac6353efd4ff7fbaacd39f5506c8e4888d4737b0c4",
     "LibOrbisPkg/PFS/PFSCReader.cs": "da7b90783402bdcb9cad0ec3f3451fc92e8d01f2065baf02c93d5129c8a926f4"
+  },
+  "deluxe": {
+    "repository": "https://github.com/hmxmilohax/Rock-Band-4-Deluxe",
+    "commit": "8a7dbef88971be7a8dcf4d9e54dbb922aa7ce0c0",
+    "workflow_run_id": 45105335015,
+    "artifact_id": 14787541074,
+    "download_url": "https://nightly.link/hmxmilohax/rock-band-4-deluxe/actions/runs/45105335015/RB4DX-PS4.zip",
+    "sha256": "7eeeeeaf110c16662b1a9b8432ce8380809dbe2f163fdb86bd688ecb8573db7e",
+    "plugin_prx_sha256": "f7fc4901dfb3cdcc0ee43d94185b0d5d8aa6c997f69510564fe7aa2edfd2b582",
+    "checked_on": "2026-12-17"
+  },
+  "packager_download": {
+    "repository": "https://github.com/CyB1K/PS4-Fake-PKG-Tools-3.87",
+    "release": "v7",
+    "url": "https://github.com/CyB1K/PS4-Fake-PKG-Tools-3.87/archive/refs/tags/v7.zip",
+    "zip_sha256": "184ce83bde00d424db8e92806cb41de75f829b854085ee331600c3e64ad4ec4b",
+    "checked_on": "2026-12-17"
   }
 }
