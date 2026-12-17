@@ -1,0 +1,26 @@
+{
+  "repositories": {
+    "plugin": {
+      "url": "https://github.com/LlysiX/RB4DX-Plugin.git",
+      "commit": "93a2962eaccb81a524b1b9f93c5d5172286d099e"
+    },
+    "liborbispkg": {
+      "url": "https://github.com/maxton/LibOrbisPkg.git",
+      "commit": "643477263b2644e0803e0f58b8726ea4e3f3b7d4"
+    },
+    "openorbis": {
+      "url": "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain.git",
+      "commit": "0a1aaf9dd4a92695538bdeb09fb056d06dd11725"
+    }
+  },
+  "sysroot": {
+    "url": "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz",
+    "sha256": "3c7cd5bb593ca74fa1c13fd59f3938dc0fc07985167f7275063019e63abe4526",
+    "prefix": "OpenOrbis/PS4Toolchain/include/"
+  },
+  "packager_sha256": "9d136a27a0739555329e46b61208b7105d4c5aea5644cbf8052bfed4250d0e1b",
+  "local_overlay_text_sha256": {
+    "PkgTool/Program.cs": "4979cb39881297a396a4dbac6353efd4ff7fbaacd39f5506c8e4888d4737b0c4",
+    "LibOrbisPkg/PFS/PFSCReader.cs": "da7b90783402bdcb9cad0ec3f3451fc92e8d01f2065baf02c93d5129c8a926f4"
+  }
+}

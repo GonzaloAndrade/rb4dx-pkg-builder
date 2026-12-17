@@ -1,0 +1,278 @@
+diff --git a/LibOrbisPkg/PFS/PFSCReader.cs b/LibOrbisPkg/PFS/PFSCReader.cs
+index 12c6c1b..69b7be0 100644
+--- a/LibOrbisPkg/PFS/PFSCReader.cs
++++ b/LibOrbisPkg/PFS/PFSCReader.cs
+@@ -84,7 +84,13 @@ namespace LibOrbisPkg.PFS
+         using (var bufStream = new MemoryStream(sectorBuf))
+         using (var ds = new DeflateStream(bufStream, CompressionMode.Decompress))
+         {
+-          ds.Read(output, 0, hdr.BlockSz);
++          int done = 0;
++          while (done < hdr.BlockSz)
++          {
++            int read = ds.Read(output, done, hdr.BlockSz - done);
++            if (read == 0) throw new EndOfStreamException("Incomplete PFSC decompression");
++            done += read;
++          }
+         }
+       }
+     }
+diff --git a/PkgTool/Program.cs b/PkgTool/Program.cs
+index 7068d7c..99ccd53 100644
+--- a/PkgTool/Program.cs
++++ b/PkgTool/Program.cs
+@@ -22,6 +22,254 @@ namespace PkgTool
+ 
+     public static Verb[] Verbs = new[]
+     {
++      Verb.Create(
++        "pkg_restorenpbind",
++        "Restore an existing NP binding entry of equal size, verifying baseline and rebuilding outer metadata digests.",
++        ArgDef.Required("copy.pkg", "original-npbind.dat"),
++        args =>
++        {
++          var plain = File.ReadAllBytes(args[2]);
++          if (plain.Length != 532 || !System.Security.Cryptography.SHA1.HashData(plain.Take(512).ToArray()).SequenceEqual(plain.Skip(512)))
++            throw new Exception("Original NP binding SHA1 footer is invalid");
++          if (!System.Text.Encoding.ASCII.GetString(plain).Contains("NPWR09056_00"))
++            throw new Exception("Unexpected trophy communication ID");
++          using (var stream = new FileStream(args[1], FileMode.Open, FileAccess.ReadWrite, FileShare.Read))
++          {
++            var pkg = new PkgReader(stream).ReadPkg();
++            if (pkg.Header.content_id != "UP8802-CUSA02084_00-ROCKBAND4PS40000" || !pkg.CheckPasscode(new string('0',32)))
++              throw new Exception("Unexpected package");
++            stream.Position = 0;
++            var head = new byte[0x1100]; stream.ReadExactly(head);
++            if (!Crypto.Sha256(head.Take(0xFE0).ToArray()).SequenceEqual(head.Skip(0xFE0).Take(32)))
++              throw new Exception("Baseline header digest mismatch");
++            var signedHash = Crypto.RSA2048Decrypt(head.Skip(0x1000).Take(256).ToArray(), RSAKeyset.PkgDerivedKey3Keyset);
++            if (!signedHash.SequenceEqual(Crypto.Sha256(head.Take(0x1000).ToArray())))
++              throw new Exception("Baseline header signature is incompatible");
++            Func<MetaEntry,long> storedSize = m => m.Encrypted ? ((long)m.DataSize+15)&~15L : m.DataSize;
++            for (int i=1; i<pkg.Metas.Metas.Count; i++)
++            {
++              var m=pkg.Metas.Metas[i];
++              if (!Crypto.Sha256(stream,m.DataOffset,storedSize(m)).SequenceEqual(pkg.Digests.FileData.Skip(32*i).Take(32)))
++                throw new Exception("Baseline entry digest mismatch: "+m.id);
++            }
++            Func<bool,byte[]> scHash = includeDigest =>
++            {
++              using (var buffer = new MemoryStream())
++              {
++                var entries = includeDigest ? new Entry[]{pkg.EntryKeys,pkg.ImageKey,pkg.GeneralDigests,pkg.Metas,pkg.Digests}
++                    : new Entry[]{pkg.EntryKeys,pkg.ImageKey,pkg.GeneralDigests,pkg.Metas};
++                foreach (var entry in entries)
++                {
++                  long size=entry.meta.DataSize;
++                  if (!includeDigest && entry.Id==EntryId.METAS) size=pkg.Header.sc_entry_count*32;
++                  stream.Position=entry.meta.DataOffset;
++                  new SubStream(stream,entry.meta.DataOffset,size).CopyTo(buffer);
++                }
++                return Crypto.Sha256(buffer);
++              }
++            };
++            if (!scHash(true).SequenceEqual(pkg.Header.sc_entries1_hash) || !scHash(false).SequenceEqual(pkg.Header.sc_entries2_hash))
++              throw new Exception("Baseline SC digest layout mismatch");
++            if (!Crypto.Sha256(stream,(long)pkg.Header.body_offset,(long)pkg.Header.body_size).SequenceEqual(pkg.Header.body_digest))
++              throw new Exception("Baseline body digest mismatch");
++            int index=pkg.Metas.Metas.FindIndex(m=>m.id==EntryId.NPBIND_DAT);
++            var meta=pkg.Metas.Metas[index];
++            if (meta.DataSize!=plain.Length || !meta.Encrypted || meta.KeyIndex!=3 || meta.DataOffset+storedSize(meta)>(long)pkg.Header.pfs_image_offset)
++              throw new Exception("Unexpected NP binding entry bounds");
++            int length=(int)storedSize(meta);
++            var oldCipher=new byte[length]; stream.Position=meta.DataOffset;stream.ReadExactly(oldCipher);
++            if (Entry.Decrypt(oldCipher,pkg,meta).Take(plain.Length).Any(b=>b!=0))
++              throw new Exception("Expected the confirmed empty generated NP binding");
++            var dk3=Crypto.ComputeKeys(pkg.Header.content_id,new string('0',32),3);
++            if (!pkg.CheckDerivedKey(dk3,3)) throw new Exception("Derived metadata key mismatch");
++            var ivKey=Crypto.Sha256(meta.GetBytes().Concat(dk3).ToArray());
++            var padded=new byte[length]; Buffer.BlockCopy(plain,0,padded,0,plain.Length);
++            var cipher=new byte[length];
++            Crypto.AesCbcCfb128Encrypt(cipher,padded,length,ivKey.Skip(16).Take(16).ToArray(),ivKey.Take(16).ToArray());
++            if (!Entry.Decrypt(cipher,pkg,meta).Take(plain.Length).SequenceEqual(plain))
++              throw new Exception("Restored NP binding encryption roundtrip failed");
++            stream.Position=meta.DataOffset;stream.Write(cipher);
++            var digest=Crypto.Sha256(cipher);
++            Buffer.BlockCopy(digest,0,pkg.Digests.FileData,index*32,32);
++            stream.Position=pkg.Digests.meta.DataOffset+index*32;stream.Write(digest);
++            Buffer.BlockCopy(scHash(true),0,head,0x100,32);
++            Buffer.BlockCopy(Crypto.Sha256(pkg.Digests.FileData),0,head,0x140,32);
++            Buffer.BlockCopy(Crypto.Sha256(stream,(long)pkg.Header.body_offset,(long)pkg.Header.body_size),0,head,0x160,32);
++            Buffer.BlockCopy(Crypto.Sha256(head.Take(0xFE0).ToArray()),0,head,0xFE0,32);
++            var signature=Crypto.RSA2048EncryptKey(Keys.PkgSignKey,Crypto.Sha256(head.Take(0x1000).ToArray()));
++            Buffer.BlockCopy(signature,0,head,0x1000,256);
++            stream.Position=0;stream.Write(head);stream.Flush(true);
++            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new {
++              entry_offset=meta.DataOffset,stored_length=length,npbind_sha256=Crypto.Sha256(plain).ToHexCompact().ToLowerInvariant(),
++              digest_offset=pkg.Digests.meta.DataOffset+index*32,
++              pfs_offset=pkg.Header.pfs_image_offset,pfs_size=pkg.Header.pfs_image_size,
++              pfs_sha256=pkg.Header.pfs_image_digest.ToHexCompact().ToLowerInvariant(),
++              allowed_ranges=new long[][] {new long[]{0x100,0x120},new long[]{0x140,0x180},new long[]{0xFE0,0x1100},
++                new long[]{meta.DataOffset,meta.DataOffset+length},new long[]{pkg.Digests.meta.DataOffset+index*32,pkg.Digests.meta.DataOffset+index*32+32}}
++            }));
++          }
++        }),
++      Verb.Create(
++        "pkg_recovergame",
++        "Recover and hash all original game payload files except eboot and generated sce_sys metadata.",
++        ArgDef.Required("input.pkg", "staging_dir", "report.json"),
++        args =>
++        {
++          using (var mmf = MemoryMappedFile.CreateFromFile(args[1], FileMode.Open))
++          {
++            Pkg pkg;
++            using (var s = mmf.CreateViewStream(0, 0, MemoryMappedFileAccess.Read))
++              pkg = new PkgReader(s).ReadPkg();
++            var key = pkg.GetEkpfs();
++            if ((key == null || !pkg.CheckEkpfs(key)) && pkg.CheckPasscode(new string('0', 32)))
++              key = Crypto.ComputeKeys(pkg.Header.content_id, new string('0', 32), 1);
++            using (var acc = mmf.CreateViewAccessor((long)pkg.Header.pfs_image_offset,
++                (long)pkg.Header.pfs_image_size, MemoryMappedFileAccess.Read))
++            {
++              var outer = new PfsReader(acc, pkg.Header.pfs_flags, key);
++              var inner = new PfsReader(new PFSCReader(outer.GetFile("pfs_image.dat").GetView()));
++              var files = new System.Collections.Concurrent.ConcurrentDictionary<string, object>();
++              var changes = new System.Collections.Concurrent.ConcurrentDictionary<string, object>();
++              var prefix = inner.GetURoot().FullName + "/";
++              Parallel.ForEach(inner.GetAllFiles().ToArray(), new ParallelOptions { MaxDegreeOfParallelism = 6 }, f =>
++              {
++                var buffer = new byte[0x10000];
++                if (!f.FullName.StartsWith(prefix)) throw new Exception("Unexpected PFS root");
++                var name = f.FullName.Substring(prefix.Length);
++                if (name == "eboot.bin" || name.StartsWith("sce_sys/")) return;
++                if (name.Contains("..") || name.StartsWith("/")) throw new Exception("Unsafe input path");
++                var view = f.GetView();
++                string expected;
++                using (var hash = System.Security.Cryptography.IncrementalHash.CreateHash(
++                    System.Security.Cryptography.HashAlgorithmName.SHA256))
++                {
++                  for (long pos = 0; pos < f.size;)
++                  {
++                    int count = (int)Math.Min(buffer.Length, f.size-pos);
++                    view.Read(pos, buffer, 0, count);
++                    hash.AppendData(buffer, 0, count);
++                    pos += count;
++                  }
++                  expected = hash.GetHashAndReset().ToHexCompact().ToLowerInvariant();
++                }
++                var target = Path.Combine(args[2], name);
++                string before = null;
++                if (System.IO.File.Exists(target))
++                  using (var stream = System.IO.File.OpenRead(target))
++                    before = System.Security.Cryptography.SHA256.HashData(stream).ToHexCompact().ToLowerInvariant();
++                if (before != expected)
++                {
++                  Directory.CreateDirectory(Path.GetDirectoryName(target));
++                  var temp = target + ".recovered";
++                  using (var output = System.IO.File.Create(temp))
++                    for (long pos = 0; pos < f.size;)
++                    {
++                      int count = (int)Math.Min(buffer.Length, f.size-pos);
++                      view.Read(pos, buffer, 0, count);
++                      output.Write(buffer, 0, count);
++                      pos += count;
++                    }
++                  using (var stream = System.IO.File.OpenRead(temp))
++                    if (System.Security.Cryptography.SHA256.HashData(stream).ToHexCompact().ToLowerInvariant() != expected)
++                      throw new Exception("Recovered file hash mismatch: " + name);
++                  System.IO.File.Move(temp, target, true);
++                  changes[name] = new { previous_sha256 = before, sha256 = expected };
++                  Console.WriteLine("Recovered {0} ({1} bytes)", name, f.size);
++                }
++                files[name] = new { size = f.size, sha256 = expected };
++              });
++              System.IO.File.WriteAllText(args[3], System.Text.Json.JsonSerializer.Serialize(
++                new { files, recovered = changes }, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
++              Console.WriteLine("Verified {0} original game files; recovered {1}", files.Count, changes.Count);
++            }
++          }
++        }),
++      Verb.Create(
++        "pkg_verifyfiles",
++        "Verify selected file sizes and SHA256 hashes using a local manifest.",
++        ArgDef.Required("input.pkg", "manifest.json"),
++        args =>
++        {
++          using (var manifest = System.Text.Json.JsonDocument.Parse(File.ReadAllText(args[2])))
++          using (var mmf = MemoryMappedFile.CreateFromFile(args[1], FileMode.Open))
++          {
++            Pkg pkg;
++            using (var s = mmf.CreateViewStream(0, 0, MemoryMappedFileAccess.Read))
++              pkg = new PkgReader(s).ReadPkg();
++            var key = pkg.GetEkpfs();
++            if ((key == null || !pkg.CheckEkpfs(key)) && pkg.CheckPasscode(new string('0', 32)))
++              key = Crypto.ComputeKeys(pkg.Header.content_id, new string('0', 32), 1);
++            using (var acc = mmf.CreateViewAccessor((long)pkg.Header.pfs_image_offset,
++                (long)pkg.Header.pfs_image_size, MemoryMappedFileAccess.Read))
++            {
++              var outer = new PfsReader(acc, pkg.Header.pfs_flags, key);
++              var inner = new PfsReader(new PFSCReader(outer.GetFile("pfs_image.dat").GetView()));
++              int verified = 0;
++              Parallel.ForEach(manifest.RootElement.GetProperty("files").EnumerateObject().ToArray(),
++                new ParallelOptions { MaxDegreeOfParallelism = 6 }, entry =>
++              {
++                var buffer = new byte[0x10000];
++                var f = inner.GetFile(entry.Name);
++                if (f.size != entry.Value.GetProperty("size").GetInt64())
++                  throw new Exception("File size mismatch: " + entry.Name);
++                var view = f.GetView();
++                using (var hash = System.Security.Cryptography.IncrementalHash.CreateHash(
++                    System.Security.Cryptography.HashAlgorithmName.SHA256))
++                {
++                  for (long pos = 0; pos < f.size;)
++                  {
++                    int count = (int)Math.Min(buffer.Length, f.size - pos);
++                    view.Read(pos, buffer, 0, count);
++                    hash.AppendData(buffer, 0, count);
++                    pos += count;
++                  }
++                  var actual = hash.GetHashAndReset().ToHexCompact();
++                  if (!string.Equals(actual, entry.Value.GetProperty("sha256").GetString(), StringComparison.OrdinalIgnoreCase))
++                    throw new Exception("SHA256 mismatch: " + entry.Name);
++                }
++                System.Threading.Interlocked.Increment(ref verified);
++              });
++              Console.WriteLine("Verified {0} packaged files by size and SHA256", verified);
++            }
++          }
++        }),
++      Verb.Create(
++        "pkg_extractfile",
++        "Extract one file without extracting the complete package (local extension).",
++        ArgDef.Required("input.pkg", "internal_path", "output_file"),
++        args =>
++        {
++          using (var mmf = MemoryMappedFile.CreateFromFile(args[1], FileMode.Open))
++          {
++            Pkg pkg;
++            using (var s = mmf.CreateViewStream(0, 0, MemoryMappedFileAccess.Read))
++              pkg = new PkgReader(s).ReadPkg();
++            using (var acc = mmf.CreateViewAccessor((long)pkg.Header.pfs_image_offset,
++                (long)pkg.Header.pfs_image_size, MemoryMappedFileAccess.Read))
++            {
++              var key = pkg.GetEkpfs();
++              Console.WriteLine("Content ID: {0}; PFS flags: {1:X16}; fake key valid: {2}; zero passcode valid: {3}",
++                pkg.Header.content_id, pkg.Header.pfs_flags, key != null && pkg.CheckEkpfs(key),
++                pkg.CheckPasscode(new string('0', 32)));
++              if ((key == null || !pkg.CheckEkpfs(key)) && pkg.CheckPasscode(new string('0', 32)))
++                key = Crypto.ComputeKeys(pkg.Header.content_id, new string('0', 32), 1);
++              var outer = new PfsReader(acc, pkg.Header.pfs_flags, key);
++              var inner = new PfsReader(new PFSCReader(outer.GetFile("pfs_image.dat").GetView()));
++              var f = inner.GetFile(args[2]);
++              var view = f.GetView();
++              var buf = new byte[0x10000];
++              using (var output = File.Create(args[3]))
++                for (long pos = 0; pos < f.size;)
++                {
++                  int count = (int)Math.Min(buf.Length, f.size - pos);
++                  view.Read(pos, buf, 0, count);
++                  output.Write(buf, 0, count);
++                  pos += count;
++                }
++              Console.WriteLine("Extracted {0}: {1} bytes", args[2], f.size);
++            }
++          }
++        }),
+       Verb.Create(
+         "pfs_buildinner",
+         "Builds an inner PFS image from the given GP4 project.",

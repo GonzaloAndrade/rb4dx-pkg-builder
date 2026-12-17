@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DefineConstants>CORE</DefineConstants>
+    <NoWarn>SYSLIB0021;SYSLIB0045;SYSLIB0022</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="LibOrbisPkg/**/*.cs" Exclude="LibOrbisPkg/obj/**;LibOrbisPkg/bin/**" />
+    <Compile Include="PkgTool/Program.cs" />
+  </ItemGroup>
+</Project>

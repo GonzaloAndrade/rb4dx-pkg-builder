@@ -1,0 +1,22 @@
+# Inputs, generated game data, tools and local configuration never belong in Git.
+inputs/**
+!inputs/README.md
+.cache/
+.work/
+.venv/
+dist/
+build-config.json
+*.local.json
+__pycache__/
+*.py[cod]
+*.pkg
+*.prx
+*.sprx
+*.elf
+*.bin
+*.exe
+*.dll
+*.zip
+*.7z
+*.tar.gz
+*.log

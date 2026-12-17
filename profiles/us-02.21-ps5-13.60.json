@@ -1,0 +1,64 @@
+{
+  "title_id": "CUSA02084",
+  "app_version": "02.21",
+  "base_version": "01.00",
+  "content_id": "UP8802-CUSA02084_00-ROCKBAND4PS40000",
+  "plugin_commit": "93a2962eaccb81a524b1b9f93c5d5172286d099e",
+  "plugin_prx_sha256": "329d20e73aa0a294d5c940e4080b52e2a0c8bdfa854620a8edfc549f6e87dd0d",
+  "eboot_sha256": "5aa24d05aff60f87dbf6f4275bfab6ed97ce9de050c684dc1b09d5bc7336672f",
+  "base_pkg_sha256": "8a83b9d00581c353f8498f129ed3ceeaaab4b78b0926e390f432859f90193327",
+  "update_pkg_sha256": "28d04f9c48417ce3ea4d7c2269058356a29ee688edd76e2c702fcc478bf20a4d",
+  "known_assets_manifest_sha256": "8619c66f84c32bc316b96e585502f6feca10db23b621456c5840d24d5d8e6928",
+  "known_assets_version": "Nightly 1a46f53",
+  "reference_eboot_sha256": "f30830bd609cad82f3a2854be95552d008ba4bb031c63a8bf69273c9b9c8ee06",
+  "hardware_validation": {
+    "firmware": "13.60",
+    "kstuff_ng": "1.04",
+    "shadowmount": "1.7beta12",
+    "confirmed": [
+      "boot",
+      "Deluxe logo",
+      "Deluxe Options menu",
+      "full song through results without issues"
+    ],
+    "full_song_results_confirmed": true
+  },
+  "kernel_offsets": [
+    {
+      "sceKernelOpen": 90416,
+      "sceKernelClose": 90512,
+      "sceKernelRead": 90320,
+      "sceKernelWrite": 90368,
+      "sceKernelLseek": 93888,
+      "sceKernelStat": 93408,
+      "sceKernelFsync": 90672,
+      "sceKernelRename": 93168,
+      "sceKernelMkdir": 93264,
+      "sceKernelUnlink": 90560,
+      "sceKernelRmdir": 93312,
+      "sceKernelMprotect": 86064,
+      "scePthreadKeyCreate": 81856,
+      "scePthreadGetspecific": 81776,
+      "scePthreadSetspecific": 268240,
+      "sceKernelHasNeoMode": 130528
+    },
+    {
+      "sceKernelOpen": 93760,
+      "sceKernelClose": 93856,
+      "sceKernelRead": 93664,
+      "sceKernelWrite": 93712,
+      "sceKernelLseek": 97232,
+      "sceKernelStat": 96752,
+      "sceKernelFsync": 94016,
+      "sceKernelRename": 96512,
+      "sceKernelMkdir": 96608,
+      "sceKernelUnlink": 93904,
+      "sceKernelRmdir": 96656,
+      "sceKernelMprotect": 89408,
+      "scePthreadKeyCreate": 85200,
+      "scePthreadGetspecific": 85120,
+      "scePthreadSetspecific": 271584,
+      "sceKernelHasNeoMode": 133872
+    }
+  ]
+}
