@@ -64,10 +64,8 @@ updating that code requires adapting the bridge and reviewing its hooks and
 signatures.
 
 If you provide only the asset folder, the report notes this: the folder cannot
-prove which plugin revision it requires. The current Nightly 8a7dbef assets
-are awaiting a PS5 gameplay test, even when all their copies and hashes verify
-successfully. The completed hardware test applies to the earlier Nightly 1a46f53
-assets. Build reports keep these validation records separate.
+prove which plugin revision it requires. Nightly 8a7dbef passed hardware testing
+with the pinned plugin. Other asset revisions require separate testing.
 
 ## Firmware and test limitations
 
@@ -77,7 +75,7 @@ numeric offsets are distributed; console libraries are not included. Startup che
 imports before linking their calls. This check reduces linking errors but does
 not certify other firmware versions.
 
-Hardware testing with the earlier Nightly 1a46f53 assets covered game startup,
-the Deluxe logo and menu, and one full song through the results screen without issues.
+Hardware testing with Nightly 8a7dbef covered game startup, the Deluxe logo and
+menu, and one full song through the results screen without issues.
 
 This builder does not include a 120 FPS mode or a lyric scrolling patch.

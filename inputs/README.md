@@ -30,8 +30,8 @@ folder contains loader configuration, not assets. Automatic selection checks
 `-Deluxe ".\inputs\RB4DX"` to select the folder explicitly when a ZIP is present.
 
 Plugin source is downloaded automatically into `.cache/plugin/`. You do not
-need to put plugin code or a separate PRX here. The current Deluxe assets still
-need a PS5 gameplay test; see [validation](../docs/VALIDATION.md).
+need to put plugin code or a separate PRX here. Nightly 8a7dbef has been tested
+on PS5 Pro; see [validation](../docs/VALIDATION.md).
 
 All input files and tools are excluded from Git. See the
 [main README](../README.md#2-fill-the-inputs-folder) for the build command and

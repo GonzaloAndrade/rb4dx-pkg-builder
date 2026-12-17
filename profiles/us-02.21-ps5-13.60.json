@@ -17,9 +17,15 @@
     "kstuff_ng": "1.04",
     "shadowmount": "1.7beta12",
     "assets_version": "Nightly 8a7dbef",
-    "confirmed": [],
-    "full_song_results_confirmed": false,
-    "status": "awaiting PS5 installation and gameplay test"
+    "confirmed": [
+      "installation",
+      "boot",
+      "Deluxe logo",
+      "Deluxe Options menu",
+      "full song through results without issues"
+    ],
+    "full_song_results_confirmed": true,
+    "status": "passed"
   },
   "kernel_offsets": [
     {

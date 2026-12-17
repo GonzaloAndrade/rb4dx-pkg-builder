@@ -6,9 +6,9 @@ Build a Rock Band 4 Deluxe update for a modified PS5 from your own game files.
 The plugin is integrated into the executable, so you do not need to load an
 RB4DX PRX separately.
 
-**Status: experimental.** The current Nightly 8a7dbef build passed local PKG
-verification and is awaiting a PS5 gameplay test. The earlier Nightly 1a46f53
-build completed a full song without issues. See [validation](docs/VALIDATION.md).
+**Status: experimental, tested on PS5 Pro.** Nightly 8a7dbef passed package
+verification and a full song through the results screen without issues.
+See [validation](docs/VALIDATION.md).
 
 | Component | Supported profile |
 | --- | --- |
