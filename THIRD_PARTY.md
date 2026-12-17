@@ -28,6 +28,5 @@ references. Dependencies retain their own notices and licenses.
 `orbis-pub-cmd.exe`, Rock Band 4 files, PS5 libraries, user keys, save data, DLC,
 and compiled assets are not distributed with this project.
 
-The builder and this documentation were developed with assistance from OpenAI
-Codex. Static validation and observed tests are described in
-`docs/VALIDATION.md`; they do not constitute a complete human review of the code.
+See [validation results and known limitations](docs/VALIDATION.md) for the scope
+of testing.

@@ -32,8 +32,8 @@ If you received this folder with Git already initialized and files staged, start
 with `git status --short`. Local setup does not create a remote repository or
 publish files on its own.
 
-The user has confirmed a full song through the results screen without issues
-for the reference patch; see [validation](VALIDATION.md). For each release,
+The reference patch completed a full song through the results screen without
+issues; see [validation](VALIDATION.md). For each release,
 record the tested environment and build hashes, and repeat hardware testing
 when the integration or inputs change. A successful reference test does not
 establish compatibility with every PS5 or every version of Deluxe.

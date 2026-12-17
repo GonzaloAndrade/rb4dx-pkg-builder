@@ -27,13 +27,21 @@ chunks are specific to the reviewed build.
 
 ## What changes when you select another Deluxe bundle
 
+Get the packaged PS4 assets from the official
+[Deluxe downloads page](https://rb4dx.milohax.org/downloads.html). The current
+download may differ from the tested Nightly 1a46f53 bundle. See the
+[download and folder instructions](../README.md#2-download-deluxe-and-select-your-files)
+for supported input layouts.
+
 Assets come from the ZIP or folder you select. Their count is not fixed at 692:
 the manifest is recreated on each run and verified against the final PKG's
 contents. Each build uses an empty folder, so it does not retain leftover assets
 from a previous ZIP.
 
-The plugin is compiled from the pinned commit. The builder does not extract or
-convert code from an arbitrary PRX. A different PRX inside the bundle is rejected;
+Dependency setup downloads the pinned plugin source into `.cache/plugin/`
+automatically; no manual plugin download or placement is required. The plugin
+is compiled from that source. The builder does not extract or convert code from
+an arbitrary PRX. A different PRX inside the bundle is rejected;
 updating that code requires adapting the bridge and reviewing its hooks and
 signatures.
 
@@ -50,8 +58,8 @@ distributed; console libraries are not included. Startup checks four resolved
 imports before linking their calls. This check reduces linking errors but does
 not certify other firmware versions.
 
-The user confirmed the Deluxe logo and menu and completed a full song through
-the results screen without issues in the reference environment. This builder
-does not include a 120 FPS mode or a lyric scrolling patch.
+Hardware testing in the reference environment covered game startup, the Deluxe
+logo and menu, and one full song through the results screen without issues.
+Testing also covered ShadowMount 1.7beta12.
 
-The user also confirmed testing with ShadowMount 1.7beta12.
+This builder does not include a 120 FPS mode or a lyric scrolling patch.

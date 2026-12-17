@@ -6,9 +6,9 @@ Turn **your Rock Band 4 files and Deluxe assets** into a PS4 update with the
 plugin integrated into the executable. The result is intended to run on a
 modified PS5, without loading an RB4DX PRX when starting the game.
 
-**Status: experimental, with a successful reference hardware test.** The user
-confirmed that the game launches, displays the Deluxe logo and options menu,
-and completes a full song through the results screen without issues.
+**Status: experimental.** Hardware testing on PS5 covered game startup, the
+Deluxe logo and options menu, and one full song through the results screen
+without issues.
 See [what has been tested](docs/VALIDATION.md).
 
 ## Before you start
@@ -20,20 +20,23 @@ This first release supports one specific profile:
 | Game | Rock Band 4 **US, CUSA02084** |
 | Base game | **01.00**, PKG matching the profile |
 | Input update | **Original 02.21**, without this patch |
-| Plugin code | [`93a2962eaccb81a524b1b9f93c5d5172286d099e`](https://github.com/LlysiX/RB4DX-Plugin/tree/93a2962eaccb81a524b1b9f93c5d5172286d099e) |
-| Deluxe assets | Folder or ZIP containing `RB4DX/ps4/`; tested reference: **Nightly 1a46f53** |
+| Plugin source (downloaded automatically) | [`93a2962eaccb81a524b1b9f93c5d5172286d099e`](https://github.com/LlysiX/RB4DX-Plugin/tree/93a2962eaccb81a524b1b9f93c5d5172286d099e) |
+| Deluxe assets (download separately) | [Deluxe downloads](https://rb4dx.milohax.org/downloads.html); tested reference: **Nightly 1a46f53** |
 | Reference console | PS5 **13.60**, kstuff-ng **1.04** |
 | Also tested with | ShadowMount **1.7beta12** |
 
 **The 01.00 base game is also required.** The packager uses it to associate the
 new update with the installed game. Providing only the update and a PRX is not enough.
 
-You can select a different set of Deluxe assets: the builder includes the selected
-files and records their hashes. **The plugin code remains pinned to the commit
-in the table.** If the ZIP includes a different `RB4DX-Plugin.prx`, the builder
-stops: integrating code from another revision requires adapting and reviewing
-the patch. If you provide only assets, their compatibility with that code cannot
-be determined automatically. [Compatibility details](docs/COMPATIBILITY.md).
+**You do not need to download the plugin source or put it in a folder.**
+`build.ps1` runs dependency setup, which downloads the pinned source into
+`.cache/plugin/`, then compiles and integrates it into the game executable.
+`install.ps1` can prepare that same dependency in advance. The plugin link above
+identifies the source revision used by the builder.
+
+**You supply the Deluxe assets:** menus, configuration files, and visual
+resources inside an `RB4DX` folder. The steps below explain where to download
+them and where to put them. The builder does not download these assets for you.
 
 This repository contains code and documentation. You supply the PKGs, Deluxe
 assets, game executables, and packaging tools; they are not included in the
@@ -69,12 +72,35 @@ Extract or clone this project into a simple path, such as
 PowerShell 5.1; your input paths can contain spaces and brackets.
 Open PowerShell in the project folder.
 
-## 2. Select your files
+## 2. Download Deluxe and select your files
+
+### Download the Deluxe assets
+
+1. Open the official [Rock Band 4 Deluxe downloads page](https://rb4dx.milohax.org/downloads.html).
+2. Select **PlayStation 4/ShadPS4 (Rivals/2.21)**. This is the package to use
+   here even though the generated update will run on a PS5: Rock Band 4 is a
+   PS4 game.
+3. Download the packaged ZIP. The [current download link](https://nightly.link/hmxmilohax/rock-band-4-deluxe/workflows/build/main/RB4DX-PS4.zip)
+   is also available directly. Use the packaged download rather than GitHub's
+   source-code ZIP.
+
+**The tested assets are Nightly 1a46f53.** The official download tracks the
+latest build and may now contain a different revision. If you have the tested
+bundle, keep it to reproduce the validated setup.
+
+The plugin source stays pinned regardless of which assets you select. A ZIP
+containing a different `RB4DX-Plugin.prx` is rejected. Selecting only its
+`RB4DX` asset folder does not update the integrated plugin or establish
+compatibility with newer assets. Other asset revisions remain untested on
+hardware. See [compatibility details](docs/COMPATIBILITY.md).
+
+### Option A: use the ZIP
 
 You can keep them in their current locations. The command accepts full paths
 and different filenames; it does not modify the originals.
 
-If you prefer the simple layout, prepare:
+For the default layout, rename the downloaded package to `Deluxe.zip` and place
+it alongside your game PKGs:
 
 ```text
 inputs/
@@ -83,8 +109,34 @@ inputs/
   Deluxe.zip     <- complete Deluxe ZIP containing an RB4DX folder
 ```
 
-You can also use `inputs/RB4DX/` instead of `Deluxe.zip`. Do not use just the
-`.prx` file: the menus, configuration files, and visual resources would be missing.
+The ZIP must contain one complete `RB4DX` folder. Nested paths such as
+`GoldHEN/RB4DX/` are supported. You do not need to extract it for this option.
+
+### Option B: use the extracted asset folder
+
+Extract the downloaded ZIP, find its `RB4DX` folder (it may be inside `GoldHEN`),
+and copy that folder to `inputs/RB4DX/`:
+
+```text
+inputs/
+  base.pkg
+  update.pkg
+  RB4DX/
+    ps4/
+      config/
+        rb_config.dta_dta_ps4
+      dx/
+        ...
+```
+
+Keep the complete contents of `RB4DX`, including both `ps4/config` and `ps4/dx`.
+The separate `plugins` folder is not needed for this workflow. A `.prx` file
+alone does not contain the required menus and other assets.
+
+The builder selects `inputs/RB4DX/` automatically when `inputs/Deluxe.zip` is
+absent. To select the folder explicitly, add `-Deluxe ".\inputs\RB4DX"` to the
+build command below. You can also pass the full path to an extracted `RB4DX`
+folder elsewhere on your drive.
 
 **PKGs are checked by SHA256 before use.** A package with a different hash is
 rejected by this first profile, even if its name or version matches. Do not

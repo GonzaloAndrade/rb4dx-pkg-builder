@@ -3,11 +3,10 @@
 ## Reference patch on hardware
 
 - PS5 13.60, kstuff-ng 1.04.
-- Also tested with ShadowMount 1.7beta12, as confirmed by the user.
+- Also tested with ShadowMount 1.7beta12.
 - CUSA02084, update 02.21, Nightly 1a46f53 assets.
-- Confirmed by the user: the game launches, the Deluxe logo appears,
-  Deluxe Options is available, and a full song completes through the results
-  screen without issues.
+- Game startup, Deluxe logo, and Deluxe Options menu: passed.
+- One full song through the results screen: completed without issues.
 - Reference static SELF: SHA256
   `f30830bd609cad82f3a2854be95552d008ba4bb031c63a8bf69273c9b9c8ee06`.
 
